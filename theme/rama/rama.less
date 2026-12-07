@@ -33,11 +33,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
    on home + the rheader actions on results; kill it and any main padding so the
    hero (and its top glow) start at the true viewport top */
 #links_on_top{display:none}
-#main_index{padding:0;margin:0}
+/* Page frame: body is a full-height flex column (min-height, not height, so a
+   genuinely short window or phone can still scroll). Upstream pins body to
+   `height:100dvh` (100vh fallback) and gives .home its own min-height:100vh on top
+   of the footer — together that always overflowed by the footer's height. Now
+   main grows to fill the leftover space and the footer rides the bottom. */
+body.index_endpoint{height:auto;min-height:100vh;min-height:100dvh}
+#main_index{padding:0;margin:0;display:flex;flex-direction:column;flex:1 0 auto}
+body.index_endpoint footer{margin-top:auto;flex:0 0 auto}
 .home{
   /* explicit track: an auto track sizes to the hero's 640px max-content and
      clips the lockup + search field on phones */
-  min-height:100vh;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:var(--sp-8) var(--sp-5);
+  flex:1 0 auto;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:var(--sp-8) var(--sp-5);
   position:relative;overflow:hidden;
   background:
     radial-gradient(58% 36% at 50% -4%, rgba(239,35,60,.11), transparent 60%),
@@ -120,6 +127,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .appbar .search_box .autocomplete>ul>li{padding-inline:.9rem} /* line up with the bar's input text */
 .search_box .autocomplete>ul>li.active,.search_box .autocomplete>ul>li:hover{background:var(--surface-2);color:var(--ink)}
 
+/* No suggestions, no panel. Upstream's focus handler adds .open even when the
+   list is empty (empty input), and the <ul> child means :empty never matches,
+   so the bordered/rounded shell above rendered as a bare bar. Hide it whenever
+   it has no <li>; specificity beats `.autocomplete.open{display:block}`. */
+.search_box .autocomplete:not(:has(>ul>li)){display:none}
+
 /* categories — real classes: .search_categories .category .category_name */
 .search_categories{display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:center;margin-top:var(--sp-5)}
 /* real markup: .category (div) > hidden checkbox + <label> (icon + .category_name).
@@ -140,6 +153,20 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 /* the chips live in #categories_container, not #categories — the gap on the
    outer box never reached them, so the pills touched */
 .search_categories #categories_container{display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:center}
+
+/* HOME — chips clip fix, part 1: upstream's index.less ships
+   `.index .category label{border-bottom:initial!important}`, which wipes the
+   bottom border of every chip (most visible as the missing bottom edge of the
+   selected chip's accent outline). Same specificity + !important, loaded last,
+   restores it; a custom property keeps hover/selected colours in one place. */
+.home .category label{--chip-bd:var(--line);border-bottom:1px solid var(--chip-bd)!important}
+.home .category label:hover{--chip-bd:var(--line-2)}
+.home .category input:checked+label{--chip-bd:var(--accent)}
+/* part 2: on touch/narrow viewports upstream turns #categories into a horizontal
+   scroller (`overflow:scroll hidden`), which also clips vertically at the padding
+   box and would shave the keyboard focus ring. Give it breathing room, cancelled
+   by an equal negative margin so layout does not move. */
+#main_index #categories{padding:var(--sp-1);margin:calc(var(--sp-5) - var(--sp-1)) calc(-1*var(--sp-1)) calc(-1*var(--sp-1))}
 
 /* HOME — chips. The pill lives on the LABEL so the box always wraps its own
    content (putting it on the .category div clipped the text). */
@@ -468,6 +495,12 @@ html body #main_preferences .tabs>input:checked+label{
    text a step above every label on the page */
 #main_preferences .value select,#main_preferences .value input[type="text"]{
   width:100%;max-width:100%;margin:0;font-size:.88rem!important}
+/* upstream's toolkit/preferences rules pad these with `.2rem` / `.2rem .4rem`
+   (!important on selects), so the text sat flush against the left edge while the
+   chevron got its own room. Left padding now mirrors the chevron's right gutter;
+   selects keep the 2rem right gutter reserved for the arrow. */
+html #main_preferences .value select:not([multiple]){padding:.3rem 2rem .3rem .85rem!important}
+html #main_preferences .value input[type="text"],html #main_preferences .value input[type="number"],html #main_preferences .value input[type="search"],html #main_preferences .value input[type="password"]{padding:.3rem .85rem!important}
 /* float:none matters for the .description blocks that sit OUTSIDE a fieldset
    (the cookies tab notes) — inside one they are grid items and float is already
    ignored, but upstream floats them right at 50% and they overlap the content. */
