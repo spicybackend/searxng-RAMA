@@ -1,7 +1,7 @@
 name: Build image
 
 # Builds the container natively on amd64 and arm64 runners and publishes one
-# multi-arch image to ghcr.io/spicybackend/searxng, tagged with VERSION,
+# multi-arch image to ghcr.io/spicybackend/searxng-rama, tagged with VERSION,
 # `latest` and the commit SHA. Used by the spicy Umbrel app store.
 
 on:
@@ -10,12 +10,16 @@ on:
     paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   packages: write
 
 env:
-  IMAGE: ghcr.io/spicybackend/searxng
+  IMAGE: ghcr.io/spicybackend/searxng-rama
 
 jobs:
   build:
