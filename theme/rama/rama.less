@@ -25,7 +25,9 @@ body{
 }
 .home a,.appbar a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+/* ring only: it must never reshape the element (a border-radius here squared the
+   on/off switch pills). Chromium/Firefox draw outlines along the element's own radius. */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ================= HOME ================= */
 
@@ -588,6 +590,13 @@ input.checkbox-onoff.reversed-checkbox[type="checkbox"]{
   background:color-mix(in srgb,var(--accent-fill) 28%,var(--surface));border:1px solid var(--accent-fill)}
 /* upstream sets no focus style on the switch — it was invisible to keyboard users */
 input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* upstream's own focus treatment for the switch is a 3.5em x 1.65em ::after box
+   with 12px corners (a boxy second ring, shown on mouse click too) plus a
+   box-shadow from `#main_preferences .value input:focus`. Remove both: the
+   :focus-visible outline above is the only ring, keyboard only. */
+input.checkbox-onoff[type="checkbox"]:focus::after{content:none;display:none}
+#main_preferences .value input.checkbox-onoff[type="checkbox"]:focus{box-shadow:none!important;outline:none}
+#main_preferences .value input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 /* and upstream's `#main_preferences .value input:focus, … select:focus
    {outline:none}` outweighs both rings above for every preferences control —
    same weight, later, so keyboard focus shows again */
@@ -664,6 +673,15 @@ input.checkbox-onoff[type="checkbox"]:focus-visible{outline:2px solid var(--acce
   #results:not(.only_template_images)>#sidebar{grid-column:1;grid-row:auto}
   .appbar{flex-wrap:wrap}
   .appbar #search_view{order:3;flex-basis:100%;max-width:none}
+  /* one column, one pair of edges: app-bar field, tab strip, filters and result
+     cards all span #results' content box (padding --sp-5 each side). Upstream's
+     phone rules shrink the cards to width:96% and keep a 2.8rem right gutter on
+     #search_view (room for a send button that is already inside our field);
+     the tabs/filters inherit the desktop text-rail inset. */
+  body.results_endpoint .appbar #search_view{padding:0}
+  .appbar .search_box{max-width:none}
+  .appbar-tabs #categories,.search_filters{padding-inline:var(--sp-5)}
+  #main_results #urls .result:not(.result-images){width:auto}
   .appbar-actions{margin-left:auto}
   /* ten category tabs wrapped to three rows (~150px before any result). Text-only
      and tighter: two rows. Still wraps — never a clipped single row (every

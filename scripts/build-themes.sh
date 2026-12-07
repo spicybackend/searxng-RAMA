@@ -68,6 +68,9 @@ cp "$THEME/rama/templates/"*.html "searx/templates/simple/"
 [ -f "$RAMA/brand/searxng.png"  ] && cp "$RAMA/brand/searxng.png"  "$CSSDIR/img/searxng.png"
 [ -f "$RAMA/assets/favicon.svg" ] && cp "$RAMA/assets/favicon.svg" "$CSSDIR/img/favicon.svg"
 [ -f "$RAMA/assets/favicon.png" ] && cp "$RAMA/assets/favicon.png" "$CSSDIR/img/favicon.png"
+# high-res app icon for browsers / search-engine lists / home screens
+# (overwrites the 24px favicon.png and upstream's 192/512 manifest icons)
+[ -f "$RAMA/assets/app-icon.svg" ] && (cd client/simple && node "$RAMA/scripts/render-icons.cjs" "$RAMA/assets/app-icon.svg" "$CSSDIR/img")
 
 echo "RAMA theme build complete. Variant bundles:"
 ls -1 "$CSSDIR"/sxng-ltr.*.min.css
