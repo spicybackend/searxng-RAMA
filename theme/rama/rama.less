@@ -35,18 +35,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
    on home + the rheader actions on results; kill it and any main padding so the
    hero (and its top glow) start at the true viewport top */
 #links_on_top{display:none}
-/* Page frame: body is a full-height flex column (min-height, not height, so a
-   genuinely short window or phone can still scroll). Upstream pins body to
-   `height:100dvh` (100vh fallback) and gives .home its own min-height:100vh on top
-   of the footer — together that always overflowed by the footer's height. Now
-   main grows to fill the leftover space and the footer rides the bottom. */
-body.index_endpoint{height:auto;min-height:100vh;min-height:100dvh}
-#main_index{padding:0;margin:0;display:flex;flex-direction:column;flex:1 0 auto}
-body.index_endpoint footer{margin-top:auto;flex:0 0 auto}
+#main_index{padding:0;margin:0}
 .home{
   /* explicit track: an auto track sizes to the hero's 640px max-content and
      clips the lockup + search field on phones */
-  flex:1 0 auto;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:var(--sp-8) var(--sp-5);
+  min-height:100vh;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);padding:var(--sp-8) var(--sp-5);
   position:relative;overflow:hidden;
   background:
     radial-gradient(58% 36% at 50% -4%, rgba(239,35,60,.11), transparent 60%),
