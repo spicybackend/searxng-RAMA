@@ -61,8 +61,11 @@ Every path ends the same way: <http://localhost:8855>.
 
 Three variants, built once at install time: **rama** (dark, default),
 **google-light**, **google-dark**. Each ships as a pre-built CSS bundle
-(`sxng-{ltr,rtl}.<variant>.min.css`); switching publishes the chosen bundle and
-restarts the service. All three share the RAMA layout and branding.
+(`sxng-{ltr,rtl}.<variant>.min.css`). Selecting a variant still publishes its
+bundle and restarts the service. Within either Google variant, Preferences →
+User Interface → Theme style switches Light, Dark, and Auto palettes without a
+restart. RAMA remains intentionally dark-only. All three share the RAMA layout
+and branding.
 **google-dark** uses a charcoal palette and blue accents on the selected
 category and wordmark slash.
 

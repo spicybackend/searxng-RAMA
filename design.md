@@ -121,5 +121,5 @@ The consumable form of this system is LESS custom properties, not Tailwind/DTCG.
   `--color-*`) and the structural block at the top of `theme/rama/rama.less`
   (fonts, spacing, radii, easing).
 - **Layout layer** — `theme/rama/rama.less`, imported last so it wins the cascade.
-- **Variant palettes** — `theme/google/definitions.less`, flattened per variant by
-  `theme/gen-variant.py`.
+- **Variant palettes** — `theme/google/definitions.less`, compiled into
+  mode-aware bundles by `theme/gen-variant.py`.

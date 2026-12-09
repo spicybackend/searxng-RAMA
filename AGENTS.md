@@ -10,11 +10,11 @@ SearXNG Python source** — it themes and packages upstream
   authoritative**. Read it before any UI work; extend it rather than
   regenerating it.
 - **Theme model**: LESS is compiled **once at build time by vite** — there is
-  no runtime LESS compilation. Every switchable variant (rama, google-light,
-  google-dark) is pre-built into a self-contained bundle
-  (`sxng-{ltr,rtl}.<variant>.min.css`); "switching theme" always means
-  publishing one of those bundles as the served `sxng-{ltr,rtl}.min.css` and
-  restarting the service.
+  no runtime LESS compilation. Every variant (rama, google-light, google-dark)
+  is pre-built into a self-contained bundle
+  (`sxng-{ltr,rtl}.<variant>.min.css`). `RAMA_THEME` selects the palette family
+  at service start; the Google bundles also honor SearXNG's User Interface
+  Light/Dark/Auto preference through CSS selectors.
 - **Canonical theme build**: `scripts/build-themes.sh <searxng-checkout>
   <rama-repo>`. The PKGBUILD inlines the same steps — keep them in sync.
 
@@ -79,7 +79,7 @@ go vet ./...
 ├── theme/rama/             # palette (definitions.less) + shared layout layer (rama.less)
 │   └── templates/          # forked simple-theme templates (index, search, results, page_with_header)
 ├── theme/google/           # google-light/dark palette variants
-├── theme/gen-variant.py    # flattens a variant palette for pre-building
+├── theme/gen-variant.py    # builds a mode-aware palette bundle
 ├── VERSION                 # the RAMA release number — single source
 ├── scripts/build-themes.sh # canonical theme build (all variants)
 ├── scripts/freeze-version.sh     # stamps upstream commit + VERSION into searx (all channels)

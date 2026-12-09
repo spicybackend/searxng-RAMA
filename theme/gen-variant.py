@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-"""Flatten a SearXNG theme palette into an unconditional :root palette.
+"""Generate a Google palette bundle that honors SearXNG's appearance preference.
 
-The theme-switch feature serves one pre-built CSS bundle per variant. To build a
-variant, the active palette must apply unconditionally (on plain :root), not under
-a theme-light/theme-dark class. This script produces that flat palette:
-
-  - A theme whose palette already lives on plain :root (rama) needs no flattening;
-    passing "flat" just copies it through.
-  - A theme with :root.theme-light / :root.theme-dark blocks (google) gets the
-    requested block flattened onto :root, plus the shared plain-:root block
-    (fonts / type scale / spacing).
+Each bundle keeps the requested palette as its fallback, but also emits the
+light/dark selectors used by SearXNG's Theme style preference. Auto mode gets
+complete palettes from media queries, including RAMA layout tokens. Previously
+the selected palette was flattened onto :root, so changing Theme style only
+changed the HTML class and left the page colors untouched.
 
 Usage:
   gen-variant.py <definitions.less> light  > google-light.less
@@ -61,13 +57,31 @@ def main():
     less_vars = re.findall(r"(?m)^@(?!media\b)[\w-]+\s*:[^\n]*", src)
     imports = re.findall(r"(?m)^@import[^\n]*", src)
 
-    out = ["// GENERATED flat palette — do not edit; edit theme/google/definitions.less"]
+    out = ["// GENERATED palette bundle — do not edit; edit theme/google/definitions.less"]
     out.extend(imports)
     out.append(":root {")
     if shared is not None:
         out.append(shared.rstrip())
     out.append(palette.rstrip())
     out.append("}")
+
+    for mode in ("light", "dark"):
+        mode_palette = block_body(src, r":root\.theme-" + mode)
+        if mode_palette is None:
+            sys.exit(f"error: no :root.theme-{mode} block found in {sys.argv[1]}")
+        selector = f':root.theme-{mode}, :root.theme-auto[data-color-scheme="{mode}"]'
+        out.extend([selector + " {", mode_palette.rstrip(), "}"])
+
+        # SearXNG's current markup does not set data-color-scheme. Provide the
+        # same full palette for auto mode based on the user's OS color setting.
+        out.extend([
+            f"@media (prefers-color-scheme: {mode}) {{",
+            ":root.theme-auto {",
+            mode_palette.rstrip(),
+            "}",
+            "}",
+        ])
+
     out.extend(less_vars)
     sys.stdout.write("\n".join(out) + "\n")
 
